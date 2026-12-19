@@ -13,10 +13,13 @@
   ],
   "packageRules": [
     {
-      "description": "go-librespot updates immediately, in its own PR",
+      "description": "go-librespot updates immediately, in its own PR, merged once lint passes; homepod-auto-deploy on the Pi picks it up overnight",
       "matchDepNames": ["devgianlu/go-librespot"],
       "groupName": "go-librespot",
-      "schedule": ["at any time"]
+      "schedule": ["at any time"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
     }
   ]
 }
