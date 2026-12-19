@@ -120,14 +120,25 @@ check_files() {
 # INSTALLATION FUNCTIONS
 # ============================================================================
 
+# apt-get install that never stops to ask. Output goes to /dev/null, so a
+# dpkg conffile prompt (e.g. for /etc/owntone.conf, which deploy.sh edits)
+# would hang invisibly; --force-confold keeps the local file, and
+# --force-confdef takes the default answer for anything else.
+apt_install() {
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+        -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold \
+        "$@" > /dev/null
+}
+
 install_prerequisites() {
     log_step "Installing prerequisites..."
 
     apt-get update -qq
     # alsa-utils pulls in libasound2, go-librespot's only shared-library
     # dependency (its package name differs between releases)
-    apt-get install -y -qq curl gnupg ca-certificates avahi-daemon avahi-utils \
-        python3 python3-websockets alsa-utils > /dev/null
+    apt_install curl gnupg ca-certificates avahi-daemon avahi-utils \
+        python3 python3-websockets alsa-utils
     systemctl enable --now avahi-daemon --quiet
 
     log_info "Prerequisites installed"
@@ -147,7 +158,7 @@ install_owntone() {
     curl -sSfL "$repo_url/owntone-$OS_VERSION.list" -o /etc/apt/sources.list.d/owntone.list
 
     apt-get update -qq
-    apt-get install -y -qq owntone > /dev/null
+    apt_install owntone
 
     log_info "OwnTone installed: $(dpkg-query -W -f='${Version}' owntone)"
 }
@@ -155,7 +166,7 @@ install_owntone() {
 configure_auto_updates() {
     log_step "Configuring automatic updates..."
 
-    apt-get install -y -qq unattended-upgrades > /dev/null
+    apt_install unattended-upgrades
 
     # The stock config already covers Debian's stable and security updates;
     # add OwnTone's repo (its Release file says "Origin: www.gyfgafguf.dk/raspbian")
